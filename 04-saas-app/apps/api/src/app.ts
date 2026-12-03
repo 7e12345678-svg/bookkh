@@ -7,6 +7,8 @@ import authRoutes from "./modules/auth/auth.routes";
 import shopRoutes from "./modules/shops/shop.routes";
 import serviceRoutes from "./modules/services/service.routes";
 import staffRoutes from "./modules/staff/staff.routes";
+import availabilityRoutes from "./modules/availability/availability.routes";
+import bookingRoutes, { shopBookings } from "./modules/bookings/booking.routes";
 import { authenticate, requireRole } from "./middleware/auth";
 import { errorHandler, notFound } from "./middleware/error";
 
@@ -21,8 +23,11 @@ app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
 app.use("/auth", authRoutes);
 app.use("/shops", shopRoutes);
+app.use("/shops", shopBookings);
 app.use("/services", serviceRoutes);
 app.use("/staff", staffRoutes);
+app.use("/availability", availabilityRoutes);
+app.use("/bookings", bookingRoutes);
 
 app.get("/owner/ping", authenticate, requireRole("OWNER"), (req, res) => {
   res.json({ message: "Hello owner", userId: req.user!.id });

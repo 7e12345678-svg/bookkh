@@ -84,7 +84,7 @@ router.post(
     }
 
     setAuthCookie(res, found);
-    const { passwordHash: _ph, googleId: _g, ...user } = found;
+    const { passwordHash: _ph, googleId: _g, telegramId: _t, updatedAt: _u, ...user } = found;
     res.json({ user });
   })
 );
