@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  STAFF
+  CUSTOMER
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+  FAILED
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String?
+  googleId     String?  @unique
+  name         String
+  phone        String?
+  telegramId   String?
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  ownedShops Shop[]    @relation("ShopOwner")
+  staff      Staff?
+  bookings   Booking[]
+
+  @@index([email])
+}
+
+model Shop {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  address   String?
+  phone     String?
+  timezone  String   @default("Asia/Phnom_Penh")
+  plan      Plan     @default(FREE)
+  ownerId   String
+  owner     User     @relation("ShopOwner", fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+
+  services Service[]
+  staff    Staff[]
+  bookings Booking[]
+
+  @@index([ownerId])
+}
+
+model Service {
+  id           String  @id @default(cuid())
+  shopId       String
+  shop         Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name         String
+  description  String?
+  durationMin  Int
+  priceCents   Int
+  depositCents Int     @default(0)
+  active       Boolean @default(true)
+
+  bookings Booking[]
+
+  @@index([shopId])
+}
+
+model Staff {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+  shopId String
+  shop   Shop   @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  title  String?
+
+  workingHours WorkingHours[]
+  bookings     Booking[]
+
+  @@index([shopId])
+}
+
+model WorkingHours {
+  id        String @id @default(cuid())
+  staffId   String
+  staff     Staff  @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  weekday   Int
+  startTime String
+  endTime   String
+
+  @@unique([staffId, weekday])
+}
+
+model Booking {
+  id         String        @id @default(cuid())
+  shopId     String
+  shop       Shop          @relation(fields: [shopId], references: [id])
+  serviceId  String
+  service    Service       @relation(fields: [serviceId], references: [id])
+  staffId    String
+  staff      Staff         @relation(fields: [staffId], references: [id])
+  customerId String
+  customer   User          @relation(fields: [customerId], references: [id])
+
+  startsAt   DateTime
+  endsAt     DateTime
+  status     BookingStatus @default(PENDING)
+  note       String?
+  createdAt  DateTime      @default(now())
+
+  payment    Payment?
+
+  @@index([staffId, startsAt, endsAt])
+  @@index([shopId, startsAt])
+  @@index([customerId])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  bookingId   String        @unique
+  booking     Booking       @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  amountCents Int
+  currency    String        @default("USD")
+  provider    String
+  providerRef String?
+  status      PaymentStatus @default(UNPAID)
+  paidAt      DateTime?
+  createdAt   DateTime      @default(now())
+}
