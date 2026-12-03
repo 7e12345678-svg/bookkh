@@ -148,3 +148,15 @@ model Payment {
   paidAt      DateTime?
   createdAt   DateTime      @default(now())
 }
+model TelegramLink {
+  code      String   @id
+  userId    String
+  expiresAt DateTime
+
+  @@index([userId])
+}
+
+model BookingReminder {
+  bookingId String   @id
+  sentAt    DateTime @default(now())
+}

@@ -9,6 +9,7 @@ import serviceRoutes from "./modules/services/service.routes";
 import staffRoutes from "./modules/staff/staff.routes";
 import availabilityRoutes from "./modules/availability/availability.routes";
 import bookingRoutes, { shopBookings } from "./modules/bookings/booking.routes";
+import telegramRoutes from "./modules/telegram/telegram.routes";
 import { authenticate, requireRole } from "./middleware/auth";
 import { errorHandler, notFound } from "./middleware/error";
 
@@ -28,6 +29,7 @@ app.use("/services", serviceRoutes);
 app.use("/staff", staffRoutes);
 app.use("/availability", availabilityRoutes);
 app.use("/bookings", bookingRoutes);
+app.use("/telegram", telegramRoutes);
 
 app.get("/owner/ping", authenticate, requireRole("OWNER"), (req, res) => {
   res.json({ message: "Hello owner", userId: req.user!.id });

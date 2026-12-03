@@ -1,3 +1,4 @@
+import { notifyBooking } from "../../lib/notify";
 import { Router } from "express";
 import { BookingStatus, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
@@ -154,6 +155,7 @@ router.post(
       note,
     });
 
+    void notifyBooking(booking.id, "created");
     res.status(201).json({ booking });
   })
 );
@@ -199,6 +201,7 @@ router.patch(
       data: { status: next },
       include: bookingInclude,
     });
+    void notifyBooking(updated.id, "updated");
     res.json({ booking: updated });
   })
 );
@@ -235,6 +238,7 @@ router.post(
       data: { status: "CANCELLED" },
       include: bookingInclude,
     });
+    void notifyBooking(updated.id, "updated");
     res.json({ booking: updated });
   })
 );
